@@ -1,7 +1,11 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
-import { CATEGORIES, MenuItem } from '@/data/menuData';
+import {
+  MenuItem,
+  getDynamicCategories,
+  getCategoryItemCounts,
+} from '@/data/menuData';
 import { API_BASE_URL } from '@/utils/api';
 
 import MenuFilterAndSearch from './components/MenuFilterAndSearch';
@@ -178,15 +182,8 @@ export default function MenuManagementPage() {
     }
   };
 
-  const dynamicCategories = [
-    'Semua',
-    ...Array.from(
-      new Set([
-        ...CATEGORIES.filter((c) => c !== 'Semua'),
-        ...menuList.map((m) => m.category),
-      ])
-    ).filter(Boolean),
-  ];
+  const dynamicCategories = getDynamicCategories(menuList);
+  const categoryCounts = getCategoryItemCounts(menuList);
 
   const filteredMenu = menuList.filter((item) => {
     const matchesCategory = selectedCategory === 'Semua' || item.category === selectedCategory;
@@ -219,6 +216,7 @@ export default function MenuManagementPage() {
             categories={dynamicCategories}
             selectedCategory={selectedCategory}
             setSelectedCategory={setSelectedCategory}
+            categoryCounts={categoryCounts}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
           />

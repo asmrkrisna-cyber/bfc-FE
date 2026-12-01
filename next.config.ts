@@ -1,10 +1,29 @@
 import type { NextConfig } from "next";
 
+const defaultAllowedOrigins = [
+  'localhost:3000',
+  '127.0.0.1:3000',
+  '*.vercel.app',
+  '*.up.railway.app',
+  '*.onrender.com',
+];
+
+const extraAllowedOrigins = [
+  process.env.VERCEL_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ...(process.env.ALLOWED_ORIGINS || '').split(','),
+]
+  .map((origin) => origin?.trim().replace(/^https?:\/\//, '').replace(/\/+$/, ''))
+  .filter((origin): origin is string => Boolean(origin));
+
+const allowedOrigins = Array.from(new Set([...defaultAllowedOrigins, ...extraAllowedOrigins]));
+
 const nextConfig: NextConfig = {
-  // 1. Keamanan Server Actions: Batasi asal origin yang diperbolehkan memicu Server Actions
+  // 1. Keamanan Server Actions: Izinkan origin lokal, platform deploy, dan domain custom via ALLOWED_ORIGINS
   experimental: {
     serverActions: {
-      allowedOrigins: ['localhost:3000', '127.0.0.1:3000'],
+      allowedOrigins,
     },
   },
 

@@ -63,6 +63,27 @@ export const CATEGORIES = [
   'Adds Ons',
 ];
 
+/** Derives unique category filter options with `Semua` first, falling back to `CATEGORIES` when empty. */
+export function getDynamicCategories(menuList: MenuItem[]): string[] {
+  if (menuList.length === 0) {
+    return CATEGORIES;
+  }
+  return [
+    'Semua',
+    ...Array.from(new Set(menuList.map((m) => m.category).filter(Boolean))),
+  ];
+}
+
+/** Computes item counts per category (including `Semua`) for category filter badges. */
+export function getCategoryItemCounts(menuList: MenuItem[]): Record<string, number> {
+  const counts: Record<string, number> = { Semua: menuList.length };
+  for (const item of menuList) {
+    if (!item.category) continue;
+    counts[item.category] = (counts[item.category] || 0) + 1;
+  }
+  return counts;
+}
+
 export const INITIAL_MENU: MenuItem[] = [
   // Espresso Based
   { id: '1', name: 'Ice Kopi Susu', category: 'Espresso Based', price: 18000, description: 'Espresso segar dengan susu pilihan dan gula aren alami.', isAvailable: true },

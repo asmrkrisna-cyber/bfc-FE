@@ -6,7 +6,16 @@ import CartPanel from '@/app/pos/CartPanel';
 import PaymentModal from '@/app/pos/PaymentModal';
 import ReceiptModal from '@/app/pos/ReceiptModal';
 import ShiftModal from '@/app/pos/ShiftModal';
-import { SAVED_DISCOUNTS, MenuItem, CartItem, TransactionReceipt, SavedDiscount, ALL_MENU } from '@/app/pos/menuData';
+import {
+  SAVED_DISCOUNTS,
+  MenuItem,
+  CartItem,
+  TransactionReceipt,
+  SavedDiscount,
+  ALL_MENU,
+  getDynamicCategories,
+  getCategoryItemCounts,
+} from '@/app/pos/menuData';
 import { API_BASE_URL } from '@/utils/api';
 
 export default function POSPage() {
@@ -179,10 +188,8 @@ export default function POSPage() {
 
   const isShopeeFoodCart = cart.some((item: CartItem) => item.category === 'ShopeeFood');
   
-  const dynamicCategories = [
-    'Semua',
-    ...Array.from(new Set(menuList.map((m: MenuItem) => m.category))).filter(Boolean),
-  ];
+  const dynamicCategories = getDynamicCategories(menuList);
+  const categoryCounts = getCategoryItemCounts(menuList);
 
   const filteredMenu = menuList.filter((item: MenuItem) => {
     const matchesCategory = selectedCategory === 'Semua' || item.category === selectedCategory;
@@ -389,6 +396,7 @@ export default function POSPage() {
             filteredMenu={filteredMenu}
             addToCart={addToCart}
             categories={dynamicCategories}
+            categoryCounts={categoryCounts}
             onRefresh={loadProducts}
             isLoading={isLoadingMenu}
           />

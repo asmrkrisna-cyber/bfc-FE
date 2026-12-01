@@ -1,6 +1,7 @@
 'use client';
 import { CATEGORIES as DEFAULT_CATEGORIES, MenuItem } from './menuData';
 import { SearchIcon, RefreshIcon } from '@/components/Icons';
+import CategoryFilterDropdown from '@/components/CategoryFilterDropdown';
 
 interface MenuListProps {
   selectedCategory: string;
@@ -10,6 +11,7 @@ interface MenuListProps {
   filteredMenu: MenuItem[];
   addToCart: (item: MenuItem) => void;
   categories?: string[];
+  categoryCounts?: Record<string, number>;
   onRefresh?: () => void;
   isLoading?: boolean;
 }
@@ -22,15 +24,16 @@ export default function MenuList({
   filteredMenu,
   addToCart,
   categories = DEFAULT_CATEGORIES,
+  categoryCounts,
   onRefresh,
   isLoading,
 }: MenuListProps) {
   return (
     <main className="flex-1 p-6 overflow-y-auto space-y-5">
-      {/* HEADER KONTROL: SEARCH BAR & REFRESH */}
-      <div className="flex items-center justify-between gap-3 w-full">
+      {/* HEADER KONTROL: SEARCH BAR, FILTER KATEGORI VEKTOR & REFRESH */}
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 w-full">
         {/* Search Input Luas */}
-        <div className="relative flex-1">
+        <div className="relative flex-1 min-w-48">
           <SearchIcon className="w-4 h-4 text-[#A89F91] absolute left-3.5 top-3 pointer-events-none" />
           <input
             type="text"
@@ -41,50 +44,29 @@ export default function MenuList({
           />
         </div>
 
-        {/* Refresh Button */}
-        {onRefresh && (
-          <button
-            type="button"
-            onClick={onRefresh}
-            title="Perbarui data menu dari server"
-            disabled={isLoading}
-            className="h-10 px-4 bg-white hover:bg-[#F5F2EC] border border-[#EBE6DF] rounded-xl text-xs font-bold text-[#6E5545] flex items-center gap-2 transition-all shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
-          >
-            <RefreshIcon className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline">Refresh Menu</span>
-          </button>
-        )}
-      </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <CategoryFilterDropdown
+            categories={categories}
+            selectedCategory={selectedCategory}
+            setSelectedCategory={setSelectedCategory}
+            categoryCounts={categoryCounts}
+            variant="pos"
+            align="right"
+          />
 
-      {/* NAVIGASI KATEGORI WRAP (LANGSUNG TAMPIL SEMUA TANPA GESER/SCROLL) */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold tracking-wider text-[#7B6E65] uppercase">
-            Pilih Kategori Menu
-          </span>
-          <span className="text-[11px] text-[#A89F91]">
-            {categories.length} Kategori Tersedia
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 w-full">
-          {categories.map((cat) => {
-            const isSelected = selectedCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`h-9 px-3.5 flex items-center justify-center rounded-xl text-xs font-bold transition-all cursor-pointer border select-none ${
-                  isSelected
-                    ? 'bg-[#2C221E] text-white border-[#2C221E] shadow-sm ring-2 ring-[#2C221E]/10'
-                    : 'bg-white border-[#EBE6DF] text-[#7B6E65] hover:bg-[#FAF7F2] hover:text-[#2C221E] hover:border-[#D7CEC7]'
-                }`}
-              >
-                <span>{cat}</span>
-              </button>
-            );
-          })}
+          {/* Refresh Button */}
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              title="Perbarui data menu dari server"
+              disabled={isLoading}
+              className="h-10 px-4 bg-white hover:bg-[#F5F2EC] border border-[#EBE6DF] rounded-xl text-xs font-bold text-[#6E5545] flex items-center gap-2 transition-all shadow-xs cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              <RefreshIcon className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline">Refresh Menu</span>
+            </button>
+          )}
         </div>
       </div>
 

@@ -1,9 +1,13 @@
 'use client';
 
+import { SearchIcon } from '@/components/Icons';
+import CategoryFilterDropdown from '@/components/CategoryFilterDropdown';
+
 interface MenuFilterAndSearchProps {
   categories: string[];
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
+  categoryCounts?: Record<string, number>;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
 }
@@ -12,33 +16,36 @@ export default function MenuFilterAndSearch({
   categories,
   selectedCategory,
   setSelectedCategory,
+  categoryCounts,
   searchQuery,
   setSearchQuery,
 }: MenuFilterAndSearchProps) {
   return (
-    <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-      <div className="flex flex-wrap items-center gap-2 w-full md:flex-1">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
-              selectedCategory === cat
-                ? 'bg-gray-900 text-white font-bold shadow'
-                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+    <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div className="flex items-center gap-3">
+        <CategoryFilterDropdown
+          categories={categories}
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+          categoryCounts={categoryCounts}
+          variant="dashboard"
+          align="left"
+        />
+        {categoryCounts && (
+          <span className="text-xs text-gray-500 hidden sm:inline">
+            Menampilkan {categoryCounts[selectedCategory] ?? 0} menu
+          </span>
+        )}
       </div>
-      <div className="w-full md:w-64">
+
+      <div className="relative w-full sm:w-72">
+        <SearchIcon className="w-4 h-4 text-gray-400 absolute left-3.5 top-3 pointer-events-none" />
         <input
           type="text"
-          placeholder="Cari nama menu..."
+          placeholder={selectedCategory === 'Semua' ? 'Cari nama menu...' : `Cari di ${selectedCategory}...`}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full px-4 py-2.5 bg-white border border-gray-200 focus:border-gray-900 rounded-xl text-xs text-gray-800 outline-none transition-all shadow-sm"
+          className="w-full h-10 pl-10 pr-4 bg-white border border-gray-200 focus:border-gray-900 rounded-xl text-xs text-gray-800 outline-none transition-all shadow-xs"
         />
       </div>
     </div>
