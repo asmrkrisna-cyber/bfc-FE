@@ -12,7 +12,7 @@ export default function LoginPage() {
           <div className="inline-flex items-center justify-center bg-[#1A1818] p-3 border border-[#2A2626] rounded-xl mb-3">
             <Image 
               src="/logo.png"
-              alt="Breakcoffee Logo" 
+              alt="Logo BreakFree POS" 
               width={48}
               height={48}
               priority
@@ -20,8 +20,10 @@ export default function LoginPage() {
             />
           </div>
           
-          <h1 className="text-2xl font-bold text-white tracking-wide">Breakcoffee POS</h1>
-          <p className="text-sm text-zinc-400 mt-1">Masuk untuk kelola pesanan & shift kasir</p>
+          <h1 className="text-2xl font-bold text-white tracking-wide">BreakFree POS</h1>
+          <p className="text-sm text-zinc-400 mt-1">
+            Portal Kasir, Manajemen Shift &amp; Live Tracking Dapur BreakFree Coffee Hub
+          </p>
         </div>
 
         <LoginForm />
