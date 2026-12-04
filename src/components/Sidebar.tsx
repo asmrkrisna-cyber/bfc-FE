@@ -4,6 +4,7 @@ import { useState, useEffect, ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { API_BASE_URL } from '@/utils/api';
+import { logoutAction } from '@/actions/auth.action';
 
 interface MenuItem {
   name: string;
@@ -167,11 +168,16 @@ export default function Sidebar() {
     executeLogout();
   };
 
-  const executeLogout = () => {
+  const executeLogout = async () => {
+    await logoutAction().catch(() => {});
+    localStorage.removeItem('token');
     localStorage.removeItem('active_shift_status');
     localStorage.removeItem('isLoggedIn');
+    localStorage.removeItem('cashierName');
+    localStorage.removeItem('userRole');
     window.dispatchEvent(new Event('shiftUpdated'));
     router.push('/auth/login');
+    router.refresh();
   };
 
   return (

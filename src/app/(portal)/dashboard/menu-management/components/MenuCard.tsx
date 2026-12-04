@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { MenuItem } from '@/data/menuData';
 
 interface MenuCardProps {
@@ -14,6 +15,9 @@ export default function MenuCard({
   onOpenEditModal,
   onDeleteRequest,
 }: MenuCardProps) {
+  const hasValidImage =
+    Boolean(item.image) && (item.image!.startsWith('/') || item.image!.startsWith('http'));
+
   return (
     <div
       className={`bg-white border rounded-2xl p-5 flex flex-col justify-between transition-all shadow-sm space-y-4 ${
@@ -21,6 +25,18 @@ export default function MenuCard({
       }`}
     >
       <div>
+        {hasValidImage && (
+          <div className="relative w-full h-36 rounded-xl overflow-hidden mb-3 bg-gray-50 border border-gray-100">
+            <Image
+              src={item.image!}
+              alt={item.name}
+              width={320}
+              height={180}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
         <div className="flex items-start justify-between gap-2 mb-2">
           <div>
             <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded uppercase">

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { getSiteUrl } from '@/utils/siteUrl';
+import { ToastProvider } from '@/context/ToastContext';
 
 const siteUrl = getSiteUrl();
 const googleVerification =
@@ -74,7 +75,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id" suppressHydrationWarning>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }

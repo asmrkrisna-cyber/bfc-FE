@@ -5,8 +5,7 @@ import { loginSchema } from '@/schemas/auth.schema';
 import { API_BASE_URL } from '@/utils/api';
 
 export interface LoginData {
-  token: string;
-  user: { id: number; username: string; role?: string };
+  user: { id: number; username: string; role: string };
 }
 
 export interface ActionResponse<T = unknown> {
@@ -44,18 +43,19 @@ export async function loginAction(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(parsed.data),
+      cache: 'no-store',
     });
 
     const data = await res.json();
 
-    if (!res.ok) {
+    if (!res.ok || !data.token) {
       return {
         success: false,
         message: data.message || 'Email atau password salah!',
       };
     }
 
-    // Pasang HTTP-only Cookie untuk keamanan session server-side
+    // Simpan JWT HANYA pada HTTP-only Cookie agar bebas akses JavaScript client (mitigasi XSS)
     const cookieStore = await cookies();
     cookieStore.set('token', data.token, {
       httpOnly: true,
@@ -69,8 +69,11 @@ export async function loginAction(
       success: true,
       message: 'Login berhasil!',
       data: {
-        token: data.token,
-        user: data.user,
+        user: {
+          id: Number(data.user?.id),
+          username: String(data.user?.username || parsed.data.username),
+          role: String(data.user?.role || 'admin'),
+        },
       },
     };
   } catch (error) {
@@ -82,3 +85,8 @@ export async function loginAction(
   }
 }
 
+export async function logoutAction(): Promise<{ success: boolean }> {
+  const cookieStore = await cookies();
+  cookieStore.delete('token');
+  return { success: true };
+}

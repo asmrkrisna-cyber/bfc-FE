@@ -67,15 +67,18 @@ export default function LoginForm() {
     });
   };
 
-  // Jika login berhasil di Server Action, simpan kompatibilitas client state dan arahkan ke POS
+  // Jika login berhasil di Server Action (token disimpan aman di httpOnly cookie),
+  // simpan metadata non-sensitif UI dan arahkan ke halaman POS
   useEffect(() => {
     if (state?.success && state.data) {
       if (typeof window !== 'undefined') {
-        localStorage.setItem('token', state.data.token);
+        localStorage.removeItem('token');
         localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('cashierName', state.data.user.username);
+        localStorage.setItem('userRole', state.data.user.role);
       }
       router.push('/pos');
+      router.refresh();
     }
   }, [state, router]);
 

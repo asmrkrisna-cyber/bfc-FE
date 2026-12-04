@@ -1,11 +1,13 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
-import MenuList from '@/app/pos/MenuList';
-import CartPanel from '@/app/pos/CartPanel';
-import PaymentModal from '@/app/pos/PaymentModal';
-import ReceiptModal from '@/app/pos/ReceiptModal';
-import ShiftModal from '@/app/pos/ShiftModal';
+import AiBaristaModal from '@/components/AiBaristaModal';
+import { useToast } from '@/context/ToastContext';
+import MenuList from './MenuList';
+import CartPanel from './CartPanel';
+import PaymentModal from './PaymentModal';
+import ReceiptModal from './ReceiptModal';
+import ShiftModal from './ShiftModal';
 import {
   SAVED_DISCOUNTS,
   MenuItem,
@@ -15,10 +17,12 @@ import {
   ALL_MENU,
   getDynamicCategories,
   getCategoryItemCounts,
-} from '@/app/pos/menuData';
+} from './menuData';
 import { API_BASE_URL } from '@/utils/api';
 
 export default function POSPage() {
+  const toast = useToast();
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [menuList, setMenuList] = useState<MenuItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -37,9 +41,10 @@ export default function POSPage() {
   const loadProducts = () => {
     fetch(`${API_BASE_URL}/products`)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setMenuList(data);
+      .then((payload) => {
+        const list = Array.isArray(payload) ? payload : payload?.data;
+        if (Array.isArray(list) && list.length > 0) {
+          setMenuList(list);
         } else {
           setMenuList(ALL_MENU);
         }
@@ -170,7 +175,7 @@ export default function POSPage() {
       setIsShiftModalOpen(false);
     } catch (err) {
       console.error('Error simpan shift:', err);
-      alert('Gagal menyimpan data shift ke database server.');
+      toast.error('Gagal menyimpan data shift ke database server.');
     }
   };
 
@@ -199,7 +204,7 @@ export default function POSPage() {
 
   const addToCart = (menu: MenuItem) => {
     if (menu.isAvailable === false) {
-      alert(`Menu "${menu.name}" sedang Sold Out (Habis).`);
+      toast.error(`Menu "${menu.name}" sedang Sold Out (Habis).`);
       return;
     }
 
@@ -348,9 +353,10 @@ export default function POSPage() {
 
       setCompletedReceipt(receiptData);
       setIsPaymentOpen(false);
+      toast.success(`Transaksi ${receiptData.id} berhasil disimpan!`);
     } catch (err) {
       console.error(err);
-      alert('Terjadi kesalahan saat menyimpan transaksi ke database.');
+      toast.error('Terjadi kesalahan saat menyimpan transaksi ke database.');
     }
   };
 
@@ -380,7 +386,14 @@ export default function POSPage() {
             <h1 className="text-lg font-bold text-[#2C221E]">BreakFree POS</h1>
             <p className="text-[11px] text-[#7B6E65]">Malang, Indonesia • Kelola Transaksi Kasir</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setIsAiModalOpen(true)}
+              className="px-3 py-1.5 bg-[#FAF7F2] hover:bg-[#F5F2EC] text-[#6E5545] border border-[#EBE6DF] rounded-full text-xs font-bold cursor-pointer transition-colors"
+            >
+              ✨ Barista AI
+            </button>
             <div className="px-3.5 py-1.5 bg-[#E6F4EA] text-[#137333] rounded-full text-xs font-semibold border border-[#CEEAD6] select-none cursor-default">
               {activeShiftInfo}
             </div>
@@ -465,6 +478,15 @@ export default function POSPage() {
           handleResetTransaction={handleResetTransaction}
         />
       )}
+
+      <AiBaristaModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        onAddRecommendedItem={(prod) => {
+          addToCart(prod);
+          toast.success(`${prod.name} ditambahkan ke keranjang`);
+        }}
+      />
     </div>
   );
 }

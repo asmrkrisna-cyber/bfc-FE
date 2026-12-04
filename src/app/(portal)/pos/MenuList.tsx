@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { CATEGORIES as DEFAULT_CATEGORIES, MenuItem } from './menuData';
 import { SearchIcon, RefreshIcon } from '@/components/Icons';
 import CategoryFilterDropdown from '@/components/CategoryFilterDropdown';
@@ -92,6 +93,17 @@ export default function MenuList({
                 }`}
               >
                 <div>
+                  {item.image && (item.image.startsWith('/') || item.image.startsWith('http')) && (
+                    <div className="relative w-full h-24 rounded-xl overflow-hidden mb-2.5 bg-[#FAF7F2] border border-[#EBE6DF]">
+                      <Image
+                        src={item.image}
+                        alt={item.name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
                   <div className="flex items-start justify-between gap-2">
                     <h3
                       className={`font-bold text-xs ${

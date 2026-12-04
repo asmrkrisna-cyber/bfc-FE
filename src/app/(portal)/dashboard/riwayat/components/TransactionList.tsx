@@ -1,5 +1,4 @@
 'use client';
-import { useState } from 'react';
 import { Transaction } from '@/data/riwayatData';
 import { SearchIcon, PrinterIcon, AlertIcon } from '@/components/Icons';
 
@@ -7,6 +6,13 @@ interface TransactionListProps {
   transactions: Transaction[];
   selectedTxId: string;
   onSelectTx: (id: string) => void;
+  filterStatus: 'ALL' | 'SUKSES' | 'VOID';
+  onFilterStatusChange: (status: 'ALL' | 'SUKSES' | 'VOID') => void;
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
+  allCount: number;
+  suksesCount: number;
+  voidCount: number;
   onReprintTx?: (tx: Transaction) => void;
   onVoidTx?: (tx: Transaction) => void;
 }
@@ -15,32 +21,20 @@ export default function TransactionList({
   transactions,
   selectedTxId,
   onSelectTx,
+  filterStatus,
+  onFilterStatusChange,
+  searchQuery,
+  onSearchChange,
+  allCount,
+  suksesCount,
+  voidCount,
   onReprintTx,
   onVoidTx,
 }: TransactionListProps) {
-  const [filterStatus, setFilterStatus] = useState<'ALL' | 'SUKSES' | 'VOID'>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
-
   const isCancelledStatus = (s?: string) =>
     ['VOID', 'CANCELLED', 'DIBATALKAN'].some((k) => (s || '').toUpperCase().includes(k));
 
-  const countSukses = transactions.filter((t) => !isCancelledStatus(t.status)).length;
-  const countVoid = transactions.filter((t) => isCancelledStatus(t.status)).length;
-
-  const filtered = transactions.filter((tx) => {
-    const isVoid = isCancelledStatus(tx.status);
-    if (filterStatus === 'SUKSES' && isVoid) return false;
-    if (filterStatus === 'VOID' && !isVoid) return false;
-
-    if (!searchQuery.trim()) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      tx.id.toLowerCase().includes(query) ||
-      (tx.customerName && tx.customerName.toLowerCase().includes(query)) ||
-      (tx.paymentMethod && tx.paymentMethod.toLowerCase().includes(query)) ||
-      (tx.tableNumber && tx.tableNumber.toLowerCase().includes(query))
-    );
-  });
+  const filtered = transactions;
 
   return (
     <div className="flex-1 bg-white border border-[#EBE6DF] rounded-2xl p-5 shadow-xs space-y-4">
@@ -48,40 +42,40 @@ export default function TransactionList({
       <div className="space-y-3 border-b border-[#EBE6DF] pb-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="font-bold text-sm text-[#2C221E]">
-            Daftar Riwayat Transaksi ({transactions.length})
+            Daftar Riwayat Transaksi ({allCount || transactions.length})
           </h2>
 
           {/* Filter Status: Semua, Sukses, Void */}
           <div className="flex bg-[#F5F2EC] p-0.5 rounded-xl border border-[#EBE6DF] text-xs font-bold">
             <button
-              onClick={() => setFilterStatus('ALL')}
+              onClick={() => onFilterStatusChange('ALL')}
               className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
                 filterStatus === 'ALL'
                   ? 'bg-[#6E5545] text-white shadow-xs'
                   : 'text-[#7B6E65] hover:text-[#2C221E]'
               }`}
             >
-              Semua ({transactions.length})
+              Semua ({allCount})
             </button>
             <button
-              onClick={() => setFilterStatus('SUKSES')}
+              onClick={() => onFilterStatusChange('SUKSES')}
               className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
                 filterStatus === 'SUKSES'
                   ? 'bg-emerald-700 text-white shadow-xs'
                   : 'text-[#7B6E65] hover:text-[#2C221E]'
               }`}
             >
-              Sukses ({countSukses})
+              Sukses ({suksesCount})
             </button>
             <button
-              onClick={() => setFilterStatus('VOID')}
+              onClick={() => onFilterStatusChange('VOID')}
               className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
                 filterStatus === 'VOID'
                   ? 'bg-red-700 text-white shadow-xs'
                   : 'text-[#7B6E65] hover:text-[#2C221E]'
               }`}
             >
-              Void ({countVoid})
+              Void ({voidCount})
             </button>
           </div>
         </div>
@@ -93,7 +87,7 @@ export default function TransactionList({
             type="text"
             placeholder="Cari nomor transaksi, nama pelanggan, meja, atau metode bayar..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => onSearchChange(e.target.value)}
             className="w-full h-9 pl-9 pr-3.5 bg-[#FAF7F2] border border-[#EBE6DF] rounded-xl text-xs text-[#2C221E] outline-none focus:border-[#6E5545] placeholder-[#A89F91]"
           />
         </div>

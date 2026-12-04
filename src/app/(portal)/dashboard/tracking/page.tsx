@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState } from 'react';
 import Sidebar from '@/components/Sidebar';
 import {
   KitchenOrder,
@@ -7,82 +7,18 @@ import {
   getKitchenOrderKey,
 } from '@/data/trackingData';
 import { API_BASE_URL } from '@/utils/api';
+import { useKitchenPolling } from '@/hooks/useKitchenPolling';
+import { useToast } from '@/context/ToastContext';
 
 import OrderCard from './components/OrderCard';
 import CancelOrderModal from './components/CancelOrderModal';
 
 export default function KitchenTrackingPage() {
-  const [orders, setOrders] = useState<KitchenOrder[]>([]);
+  const toast = useToast();
+  const { orders, setOrders, isLoading, connectionError, refreshKitchenOrders } =
+    useKitchenPolling(5000);
   const [selectedCancelOrder, setSelectedCancelOrder] = useState<KitchenOrder | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [connectionError, setConnectionError] = useState<string | null>(null);
-  const isMountedRef = useRef(true);
-  const abortControllerRef = useRef<AbortController | null>(null);
-
-  const loadKitchenOrders = useCallback(async () => {
-    abortControllerRef.current?.abort();
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    try {
-      const res = await fetch(`${API_BASE_URL}/kitchen-orders`, {
-        signal: controller.signal,
-        cache: 'no-store',
-      });
-
-      if (!res.ok) {
-        let serverMsg = `Gagal memuat pesanan dapur (HTTP ${res.status}).`;
-        try {
-          const errJson = await res.json();
-          if (errJson?.message) serverMsg = String(errJson.message);
-        } catch {
-          // Abaikan bila body bukan JSON
-        }
-        if (isMountedRef.current) {
-          setConnectionError(serverMsg);
-          setIsLoading(false);
-        }
-        return;
-      }
-
-      const data = await res.json();
-      if (isMountedRef.current) {
-        if (Array.isArray(data)) {
-          setOrders(data);
-        }
-        setConnectionError(null);
-        setIsLoading(false);
-      }
-    } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') {
-        return;
-      }
-      if (isMountedRef.current) {
-        setConnectionError(
-          'Tidak dapat terhubung ke server backend. Memeriksa ulang otomatis setiap 5 detik...'
-        );
-        setIsLoading(false);
-      }
-    }
-  }, []);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    const initialTimer = setTimeout(() => {
-      void loadKitchenOrders();
-    }, 0);
-    // Auto-polling antrian dapur setiap 5 detik agar pesanan dari Kasir langsung muncul
-    const interval = setInterval(() => {
-      void loadKitchenOrders();
-    }, 5000);
-
-    return () => {
-      isMountedRef.current = false;
-      clearTimeout(initialTimer);
-      clearInterval(interval);
-      abortControllerRef.current?.abort();
-    };
-  }, [loadKitchenOrders]);
+  const loadKitchenOrders = refreshKitchenOrders;
 
   const newOrders = orders.filter((o) => o.status === 'Baru' || o.status === 'Menunggu Bayar');
   const processingOrders = orders.filter((o) => o.status === 'Diproses');
@@ -105,10 +41,10 @@ export default function KitchenTrackingPage() {
         body: JSON.stringify({ status: nextStatus }),
       });
       if (!res.ok) {
-        setConnectionError('Gagal memperbarui status pesanan dapur di server.');
+        toast.error('Gagal memperbarui status pesanan dapur di server.');
       }
     } catch {
-      setConnectionError('Koneksi ke server terputus saat memperbarui status pesanan.');
+      toast.error('Koneksi ke server terputus saat memperbarui status pesanan.');
     } finally {
       void loadKitchenOrders();
     }
@@ -127,11 +63,11 @@ export default function KitchenTrackingPage() {
         body: JSON.stringify({ status: 'Selesai' }),
       });
       if (!res.ok) {
-        setConnectionError('Gagal menandai pesanan selesai di server.');
+        toast.error('Gagal menandai pesanan selesai di server.');
         void loadKitchenOrders();
       }
     } catch {
-      setConnectionError('Koneksi ke server terputus saat menandai pesanan selesai.');
+      toast.error('Koneksi ke server terputus saat menandai pesanan selesai.');
       void loadKitchenOrders();
     }
   };
@@ -150,11 +86,11 @@ export default function KitchenTrackingPage() {
         body: JSON.stringify({ reason }),
       });
       if (!res.ok) {
-        setConnectionError('Gagal membatalkan pesanan dapur di server.');
+        toast.error('Gagal membatalkan pesanan dapur di server.');
         void loadKitchenOrders();
       }
     } catch {
-      setConnectionError('Koneksi ke server terputus saat membatalkan pesanan.');
+      toast.error('Koneksi ke server terputus saat membatalkan pesanan.');
       void loadKitchenOrders();
     }
   };

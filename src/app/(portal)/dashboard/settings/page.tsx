@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import { API_BASE_URL } from '@/utils/api';
+import { useToast } from '@/context/ToastContext';
 import { KeyIcon, TrashIcon, CloseIcon, LockIcon, AlertIcon, EyeIcon, EyeOffIcon } from '@/components/Icons';
 
 interface CashierItem {
@@ -13,6 +14,7 @@ interface CashierItem {
 }
 
 export default function SettingsPage() {
+  const toast = useToast();
   const [cashiers, setCashiers] = useState<CashierItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -174,7 +176,7 @@ export default function SettingsPage() {
         throw new Error(data.message || 'Gagal mengubah PIN kasir');
       }
 
-      alert(`PIN kasir "${selectedCashier.name}" berhasil diperbarui!`);
+      toast.success(`PIN kasir "${selectedCashier.name}" berhasil diperbarui!`);
       setIsResetPinModalOpen(false);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Terjadi kesalahan pada server';
@@ -209,7 +211,7 @@ export default function SettingsPage() {
         throw new Error(data.message || 'Gagal menghapus kasir');
       }
 
-      alert(`Kasir "${selectedCashier.name}" berhasil dihapus.`);
+      toast.success(`Kasir "${selectedCashier.name}" berhasil dihapus.`);
       loadCashiers();
       setIsDeleteModalOpen(false);
     } catch (err: unknown) {

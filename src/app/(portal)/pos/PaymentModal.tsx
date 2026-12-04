@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { CreditCardIcon, CloseIcon, CashIcon, QrisIcon } from '@/components/Icons';
 import { API_BASE_URL } from '@/utils/api';
-import { CartItem } from '@/app/pos/menuData';
+import { CartItem } from './menuData';
 
 interface PaymentModalProps {
   total: number;

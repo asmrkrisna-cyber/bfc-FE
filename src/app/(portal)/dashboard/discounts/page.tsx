@@ -3,11 +3,13 @@ import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import { DiscountItem } from '@/data/discountData';
 import { API_BASE_URL } from '@/utils/api';
+import { useToast } from '@/context/ToastContext';
 import DiscountCard from './components/DiscountCard';
 import AddDiscountForm from './components/AddDiscountForm';
 import EditDiscountCard from './components/EditDiscountCard';
 
 export default function DiscountPage() {
+  const toast = useToast();
   const [discounts, setDiscounts] = useState<DiscountItem[]>([]);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingItem, setEditingItem] = useState<DiscountItem | null>(null);
@@ -90,12 +92,13 @@ export default function DiscountPage() {
       if (res.ok) {
         loadDiscounts();
         setIsModalOpen(false);
+        toast.success('Diskon baru berhasil dibuat!');
       } else {
-        alert('Gagal menambahkan diskon baru.');
+        toast.error('Gagal menambahkan diskon baru.');
       }
     } catch (err) {
       console.error('Gagal menambah diskon:', err);
-      alert('Terjadi kesalahan koneksi ke server.');
+      toast.error('Terjadi kesalahan koneksi ke server.');
     }
   };
 
@@ -121,13 +124,14 @@ export default function DiscountPage() {
       if (res.ok) {
         setEditingItem(null);
         loadDiscounts();
+        toast.success('Diskon berhasil diperbarui!');
       } else {
         const errorData = await res.json().catch(() => ({}));
-        alert(errorData.message || 'Gagal memperbarui diskon.');
+        toast.error(errorData.message || 'Gagal memperbarui diskon.');
       }
     } catch (err) {
       console.error('Gagal update diskon:', err);
-      alert('Terjadi kesalahan koneksi ke server.');
+      toast.error('Terjadi kesalahan koneksi ke server.');
     }
   };
 
@@ -139,8 +143,9 @@ export default function DiscountPage() {
       });
       if (res.ok) {
         setDiscounts((prev) => prev.filter((item) => item.id !== id));
+        toast.success('Diskon berhasil dihapus.');
       } else {
-        alert('Gagal menghapus diskon dari server.');
+        toast.error('Gagal menghapus diskon dari server.');
       }
     } catch (err) {
       console.error('Gagal menghapus diskon:', err);

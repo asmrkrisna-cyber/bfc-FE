@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import { API_BASE_URL } from '@/utils/api';
+import { useToast } from '@/context/ToastContext';
 import { SoldItem, ShiftHistoryItem } from '@/data/rekapShiftData';
 import OpenShiftForm from './components/OpenShiftForm';
 import ShiftActiveCard from './components/ShiftActiveCard';
@@ -12,6 +13,7 @@ import ThermalReceiptModal from './components/ThermalReceiptModal';
 import CloseShiftModal from './components/CloseShiftModal';
 
 export default function RekapShiftPage() {
+  const toast = useToast();
   const [isShiftActive, setIsShiftActive] = useState<boolean>(false);
   const [cashierName, setCashierName] = useState<string>('Kasir');
   const [shiftCategory, setShiftCategory] = useState<'Opening' | 'Closing'>('Opening');
@@ -112,7 +114,7 @@ export default function RekapShiftPage() {
         });
       }
 
-      alert('Shift berhasil ditutup!');
+      toast.success('Shift berhasil ditutup!');
       localStorage.removeItem('active_shift_status');
       window.dispatchEvent(new Event('shiftUpdated'));
       setIsShiftActive(false);

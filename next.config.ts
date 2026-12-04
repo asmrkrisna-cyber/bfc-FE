@@ -27,7 +27,21 @@ const nextConfig: NextConfig = {
     },
   },
 
-  // 2. Custom Security Headers: Mencegah Clickjacking (DENY), MIME sniffing, dan XSS
+  // 2. Optimasi Gambar (`next/image`) untuk aset lokal, proxy upload API (`/api/v1/upload/*`), & URL eksternal HTTPS
+  images: {
+    localPatterns: [
+      { pathname: '/api/v1/upload/**' },
+      { pathname: '/logo.png' },
+    ],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '**',
+      },
+    ],
+  },
+
+  // 3. Custom Security Headers: Mencegah Clickjacking (DENY), MIME sniffing, dan XSS
   async headers() {
     return [
       {

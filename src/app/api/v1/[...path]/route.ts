@@ -9,7 +9,7 @@ const BACKEND_BASE_URL = (
 ).replace(/\/+$/, '');
 
 const FORWARDED_REQUEST_HEADERS = ['authorization', 'content-type', 'accept'];
-const FORWARDED_RESPONSE_HEADERS = ['content-type', 'cache-control'];
+const FORWARDED_RESPONSE_HEADERS = ['content-type', 'cache-control', 'content-disposition'];
 
 async function proxyToBackend(
   request: NextRequest,
@@ -24,6 +24,16 @@ async function proxyToBackend(
     const value = request.headers.get(key);
     if (value) headers.set(key, value);
   }
+
+  // Teruskan JWT dari HTTP-only cookie `token` secara aman ke Backend Express
+  // sehingga JavaScript browser tidak perlu menyimpan token di localStorage.
+  if (!headers.has('authorization')) {
+    const cookieToken = request.cookies.get('token')?.value;
+    if (cookieToken) {
+      headers.set('authorization', `Bearer ${cookieToken}`);
+    }
+  }
+
   const forwardedFor = request.headers.get('x-forwarded-for');
   if (forwardedFor) {
     headers.set('x-forwarded-for', forwardedFor);

@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { Transaction } from '@/data/riwayatData';
 import { AlertIcon, PrinterIcon } from '@/components/Icons';
 
@@ -186,6 +187,14 @@ export default function TransactionDetail({
 
       {/* Tombol Aksi Struk & Void */}
       <div className="pt-4 space-y-2 border-t border-[#EBE6DF]">
+        {selectedTx && (
+          <Link
+            href={`/dashboard/riwayat/${encodeURIComponent(selectedTx.id)}`}
+            className="w-full py-2 rounded-xl text-xs font-semibold border border-[#EBE6DF] bg-white hover:bg-[#FAF7F2] text-[#6E5545] transition-colors flex items-center justify-center"
+          >
+            Buka Halaman Detail Transaksi →
+          </Link>
+        )}
         {selectedTx && (
           <button
             onClick={onOpenPrintModal}

@@ -1,5 +1,6 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { openShiftSchema, verifyPinSchema } from '@/schemas/shift.schema';
 import { API_BASE_URL } from '@/utils/api';
@@ -34,9 +35,15 @@ export async function verifyPinAction(
   }
 
   try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get('token')?.value;
+
     const res = await fetch(`${API_BASE_URL}/cashiers/verify-pin`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify({
         name: parsed.data.cashierName,
         pin: parsed.data.pin,
@@ -87,10 +94,16 @@ export async function openShiftAction(
   }
 
   try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get('token')?.value;
+    const authHeaders: Record<string, string> = token
+      ? { Authorization: `Bearer ${token}` }
+      : {};
+
     // 1. Verifikasi PIN terlebih dahulu
     const pinRes = await fetch(`${API_BASE_URL}/cashiers/verify-pin`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({
         name: parsed.data.cashierName,
         pin: parsed.data.pin,
@@ -108,7 +121,7 @@ export async function openShiftAction(
     // 2. Simpan pembukaan shift ke database
     const shiftRes = await fetch(`${API_BASE_URL}/shifts/start`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({
         cashierName: parsed.data.cashierName,
         shiftStatus: parsed.data.category,
