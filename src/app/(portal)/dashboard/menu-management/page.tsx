@@ -4,7 +4,7 @@ import { Suspense, useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import { CATEGORIES, MenuItem } from '@/data/menuData';
-import { apiFetchJson, fetchPaginatedProducts } from '@/services/pos.service';
+import { apiFetchJson, fetchPaginatedProducts, uploadMenuImage } from '@/services/pos.service';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { useToast } from '@/context/ToastContext';
 
@@ -124,6 +124,53 @@ function MenuManagementContent() {
     }
   };
 
+  const handleQuickUploadPhoto = async (item: MenuItem, file: File) => {
+    try {
+      const uploadRes = await uploadMenuImage(file);
+      if (!uploadRes.success || !uploadRes.data?.url) {
+        toast.error(uploadRes.message || 'Gagal mengunggah foto menu.');
+        return;
+      }
+
+      const imageUrl = uploadRes.data.url;
+      const updateRes = await apiFetchJson(`/products/${item.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ image: imageUrl }),
+      });
+
+      if (!updateRes.success) {
+        toast.error(updateRes.message || 'Foto terunggah tetapi gagal disimpan ke data menu.');
+        return;
+      }
+
+      setMenuList((prev) =>
+        prev.map((m) => (m.id === item.id ? { ...m, image: imageUrl } : m))
+      );
+      toast.success(`Foto "${item.name}" diperbarui untuk Web POS & Mobile App!`);
+    } catch {
+      toast.error('Terjadi kesalahan saat mengunggah foto menu.');
+    }
+  };
+
+  const handleRemovePhoto = async (item: MenuItem) => {
+    try {
+      const updateRes = await apiFetchJson(`/products/${item.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ image: '' }),
+      });
+      if (!updateRes.success) {
+        toast.error(updateRes.message || 'Gagal menghapus foto menu.');
+        return;
+      }
+      setMenuList((prev) =>
+        prev.map((m) => (m.id === item.id ? { ...m, image: '' } : m))
+      );
+      toast.info(`Foto "${item.name}" dihapus.`);
+    } catch {
+      toast.error('Gagal menghubungi server saat menghapus foto menu.');
+    }
+  };
+
   const handleOpenAddModal = () => {
     setEditingItem(null);
     setFormData({
@@ -219,7 +266,7 @@ function MenuManagementContent() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Manajemen Menu</h1>
             <p className="text-xs text-gray-500 mt-0.5">
-              Kelola katalog produk, foto, harga, dan status <span className="font-semibold text-orange-600">Sold Out</span> dengan pencarian & pagination database MySQL.
+              Kelola katalog produk, upload foto tiap menu untuk Web POS &amp; Mobile App, harga, dan status <span className="font-semibold text-orange-600">Sold Out</span>.
             </p>
           </div>
           <button
@@ -253,6 +300,8 @@ function MenuManagementContent() {
                   onToggleStatus={handleToggleStatus}
                   onOpenEditModal={handleOpenEditModal}
                   onDeleteRequest={(id) => setDeleteId(id)}
+                  onQuickUploadPhoto={handleQuickUploadPhoto}
+                  onRemovePhoto={handleRemovePhoto}
                 />
               ))}
             </div>

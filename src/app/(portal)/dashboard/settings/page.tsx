@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Sidebar from '@/components/Sidebar';
 import { API_BASE_URL } from '@/utils/api';
 import { useToast } from '@/context/ToastContext';
@@ -242,6 +243,21 @@ export default function SettingsPage() {
       </header>
 
       <div className="flex-1 p-6 max-w-6xl mx-auto w-full space-y-6">
+        <div className="bg-white border border-[#EBE6DF] rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="font-bold text-sm text-[#2C221E]">Pengaturan Menu &amp; Upload Foto Produk</h2>
+            <p className="text-xs text-[#7B6E65] mt-0.5">
+              Unggah atau ubah foto di setiap menu untuk langsung tersinkron ke layar POS dan aplikasi Mobile pelanggan.
+            </p>
+          </div>
+          <Link
+            href="/dashboard/menu-management"
+            className="px-4 py-2.5 bg-[#FAF7F2] hover:bg-[#F5F2EC] border border-[#EBE6DF] text-[#2C221E] rounded-xl text-xs font-bold transition-all shrink-0 text-center"
+          >
+            Buka Kelola Menu &amp; Foto &rarr;
+          </Link>
+        </div>
+
         <div className="bg-white border border-[#EBE6DF] rounded-2xl p-6 shadow-xs">
           <div className="flex justify-between items-center mb-4 pb-3 border-b border-[#EBE6DF]">
             <div>
