@@ -54,7 +54,7 @@ export const CATEGORIES = [
   'Seneng Teh',
   'Signature',
   'Herbal',
-  'Hot Coffe',
+  'Hot Coffee',
   'Ice Cube',
   'Moctails',
   'Indomie',
@@ -95,7 +95,7 @@ export const INITIAL_MENU: MenuItem[] = [
   // Hot Coklat
   { id: '5', name: 'Hot Choco Ori', category: 'Hot Coklat', price: 15000, description: 'Coklat hangat pekat rasanya kaya dan menenangkan.', isAvailable: true },
   { id: '6', name: 'Choco Milk', category: 'Hot Coklat', price: 18000, description: 'Perpaduan coklat pekat dan susu segar.', isAvailable: true },
-  { id: '7', name: 'Choco Coffre', category: 'Hot Coklat', price: 20000, description: 'Kombinasi coklat hangat dengan sentuhan kopi pilihan.', isAvailable: true },
+  { id: '7', name: 'Choco Coffee', category: 'Hot Coklat', price: 20000, description: 'Kombinasi coklat hangat dengan sentuhan kopi pilihan.', isAvailable: true },
 
   // Seneng Teh
   { id: '8', name: 'Seneng Teh Ori', category: 'Seneng Teh', price: 8000, description: 'Teh manis dingin dengan aroma melati yang khas.', isAvailable: true },
@@ -117,13 +117,13 @@ export const INITIAL_MENU: MenuItem[] = [
   { id: '20', name: 'Wedang Uwuh', category: 'Herbal', price: 14000, description: 'Minuman rempah herbal kaya khasiat.', isAvailable: true },
   { id: '21', name: 'Bramasta', category: 'Herbal', price: 16000, description: 'Racikan herbal spesial khas Nusantara.', isAvailable: true },
 
-  // Hot Coffe
-  { id: '22', name: 'Kopi Susu', category: 'Hot Coffe', price: 15000, description: 'Kopi hitam panas dengan tambahan susu.', isAvailable: true },
-  { id: '23', name: 'Kopi Hitam', category: 'Hot Coffe', price: 12000, description: 'Kopi hitam tubruk panas klasik.', isAvailable: true },
-  { id: '24', name: 'Kopi Ijo', category: 'Hot Coffe', price: 14000, description: 'Kopi tradisional khas berkarakter unik.', isAvailable: true },
-  { id: '25', name: 'Kopi Ijo Susu', category: 'Hot Coffe', price: 17000, description: 'Kopi ijo dipadu dengan susu kental manis.', isAvailable: true },
-  { id: '26', name: 'Kopi Tulup', category: 'Hot Coffe', price: 14000, description: 'Kopi rempah hangat tradisional.', isAvailable: true },
-  { id: '27', name: 'Kopi Tulup Susu', category: 'Hot Coffe', price: 17000, description: 'Kopi tulup hangat dengan tambahan susu.', isAvailable: true },
+  // Hot Coffee
+  { id: '22', name: 'Kopi Susu', category: 'Hot Coffee', price: 15000, description: 'Kopi hitam panas dengan tambahan susu.', isAvailable: true },
+  { id: '23', name: 'Kopi Hitam', category: 'Hot Coffee', price: 12000, description: 'Kopi hitam tubruk panas klasik.', isAvailable: true },
+  { id: '24', name: 'Kopi Ijo', category: 'Hot Coffee', price: 14000, description: 'Kopi tradisional khas berkarakter unik.', isAvailable: true },
+  { id: '25', name: 'Kopi Ijo Susu', category: 'Hot Coffee', price: 17000, description: 'Kopi ijo dipadu dengan susu kental manis.', isAvailable: true },
+  { id: '26', name: 'Kopi Tulup', category: 'Hot Coffee', price: 14000, description: 'Kopi rempah hangat tradisional.', isAvailable: true },
+  { id: '27', name: 'Kopi Tulup Susu', category: 'Hot Coffee', price: 17000, description: 'Kopi tulup hangat dengan tambahan susu.', isAvailable: true },
 
   // Ice Cube
   { id: '28', name: 'Cube Ori', category: 'Ice Cube', price: 22000, description: 'Es kopi kubus rasa original.', isAvailable: true },

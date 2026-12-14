@@ -125,6 +125,11 @@ function MenuManagementContent() {
   };
 
   const handleQuickUploadPhoto = async (item: MenuItem, file: File) => {
+    if (item.category.trim().toLowerCase() === 'shopeefood') {
+      toast.info('Kategori ShopeeFood khusus POS dan tidak menggunakan foto menu mobile.');
+      return;
+    }
+
     try {
       const uploadRes = await uploadMenuImage(file);
       if (!uploadRes.success || !uploadRes.data?.url) {
@@ -209,12 +214,13 @@ function MenuManagementContent() {
       return;
     }
 
+    const isShopeeFood = formData.category.trim().toLowerCase() === 'shopeefood';
     const bodyPayload = {
       name: trimmedName,
       category: formData.category,
       price: numericPrice,
       description: formData.description,
-      image: formData.image,
+      image: isShopeeFood ? '' : formData.image,
       ...(editingItem ? { isAvailable: editingItem.isAvailable } : {}),
     };
 
@@ -266,7 +272,7 @@ function MenuManagementContent() {
           <div>
             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Manajemen Menu</h1>
             <p className="text-xs text-gray-500 mt-0.5">
-              Kelola katalog produk, upload foto tiap menu untuk Web POS &amp; Mobile App, harga, dan status <span className="font-semibold text-orange-600">Sold Out</span>.
+              Kelola katalog produk, upload foto tiap menu reguler untuk Mobile App (kategori ShopeeFood khusus POS tanpa foto), harga, dan status <span className="font-semibold text-orange-600">Sold Out</span>.
             </p>
           </div>
           <button

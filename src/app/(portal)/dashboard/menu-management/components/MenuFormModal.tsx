@@ -60,7 +60,9 @@ export default function MenuFormModal({
     }
   };
 
+  const isShopeeFood = formData.category.trim().toLowerCase() === 'shopeefood';
   const hasValidPreview =
+    !isShopeeFood &&
     Boolean(formData.image) &&
     (formData.image.startsWith('/') || formData.image.startsWith('http'));
 
@@ -101,7 +103,16 @@ export default function MenuFormModal({
             <label className="text-[10px] font-bold text-gray-500 uppercase">Kategori</label>
             <select
               value={formData.category}
-              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+              onChange={(e) => {
+                const nextCategory = e.target.value;
+                setFormData({
+                  ...formData,
+                  category: nextCategory,
+                  ...(nextCategory.trim().toLowerCase() === 'shopeefood'
+                    ? { image: '' }
+                    : {}),
+                });
+              }}
               className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 focus:border-gray-900 rounded-xl text-xs text-gray-900 outline-none"
             >
               {categories
@@ -131,53 +142,59 @@ export default function MenuFormModal({
             <p className="text-[10px] text-gray-400">Hanya angka (tanpa titik atau koma)</p>
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[10px] font-bold text-gray-500 uppercase">
-              Foto Menu (JPG/PNG/WebP, Maks 2 MB)
-            </label>
-            <div className="flex items-center gap-3">
-              {hasValidPreview && (
-                <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-gray-200 shrink-0 bg-gray-50">
-                  <Image
-                    src={formData.image}
-                    alt={formData.name || 'Preview menu'}
-                    width={64}
-                    height={64}
-                    sizes="64px"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              )}
-              <div className="flex-1 space-y-1.5">
-                <label className="inline-flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold cursor-pointer transition-colors">
-                  {isUploading ? (
-                    <>
-                      <SpinnerIcon className="w-3.5 h-3.5 text-gray-700" />
-                      <span>Mengunggah...</span>
-                    </>
-                  ) : (
-                    <span>Pilih Gambar (Upload)</span>
-                  )}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    disabled={isUploading}
-                    onChange={handleImageFileChange}
-                    className="hidden"
-                  />
-                </label>
-                {formData.image && (
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, image: '' })}
-                    className="ml-2 text-[11px] text-red-600 hover:underline cursor-pointer"
-                  >
-                    Hapus Foto
-                  </button>
+          {isShopeeFood ? (
+            <div className="px-3.5 py-2.5 bg-orange-50 border border-orange-200 rounded-xl text-[11px] text-orange-800">
+              Kategori <span className="font-bold">ShopeeFood</span> khusus untuk POS dan tidak memakai upload foto mobile.
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-bold text-gray-500 uppercase">
+                Foto Menu (JPG/PNG/WebP, Maks 2 MB)
+              </label>
+              <div className="flex items-center gap-3">
+                {hasValidPreview && (
+                  <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-gray-200 shrink-0 bg-gray-50">
+                    <Image
+                      src={formData.image}
+                      alt={formData.name || 'Preview menu'}
+                      width={64}
+                      height={64}
+                      sizes="64px"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                 )}
+                <div className="flex-1 space-y-1.5">
+                  <label className="inline-flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-semibold cursor-pointer transition-colors">
+                    {isUploading ? (
+                      <>
+                        <SpinnerIcon className="w-3.5 h-3.5 text-gray-700" />
+                        <span>Mengunggah...</span>
+                      </>
+                    ) : (
+                      <span>Pilih Gambar (Upload)</span>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={isUploading}
+                      onChange={handleImageFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                  {formData.image && (
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, image: '' })}
+                      className="ml-2 text-[11px] text-red-600 hover:underline cursor-pointer"
+                    >
+                      Hapus Foto
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           <div className="space-y-1">
             <label className="text-[10px] font-bold text-gray-500 uppercase">Deskripsi</label>
