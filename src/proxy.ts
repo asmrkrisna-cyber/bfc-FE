@@ -26,6 +26,7 @@ function hasValidSessionCookie(token: string | undefined): boolean {
   }
 }
 
+// Route guard Next.js: cek cookie JWT sebelum render /pos atau /dashboard, redirect ke login jika kosong/expired
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get('token')?.value;

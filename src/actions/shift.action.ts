@@ -138,6 +138,7 @@ export async function openShiftAction(
     }
 
     // 3. Revalidasi cache pada rute yang menggunakan data shift
+    // Hapus cache Next.js pada halaman terkait supaya data shift terbaru langsung muncul
     revalidatePath('/dashboard/rekap-shift');
     revalidatePath('/pos');
 

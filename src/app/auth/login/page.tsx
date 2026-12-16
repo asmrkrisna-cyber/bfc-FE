@@ -2,6 +2,7 @@
 import LoginForm from './LoginForm';
 import Image from 'next/image';
 
+// Server Component (RSC): dirender di server, hanya LoginForm interaktif yang dikirim ke browser sebagai Client Component
 export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#0F0E0E] px-4">

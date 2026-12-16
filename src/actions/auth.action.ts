@@ -17,6 +17,7 @@ export interface ActionResponse<T = unknown> {
 
 export type AuthActionResponse = ActionResponse<LoginData>;
 
+// Server Action login: validasi form pakai Zod, verifikasi ke backend, lalu simpan JWT di httpOnly cookie
 export async function loginAction(
   _prevState: AuthActionResponse | null,
   formData: FormData

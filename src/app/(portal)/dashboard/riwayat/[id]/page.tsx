@@ -27,6 +27,7 @@ export default async function TransactionDynamicDetailPage({
   const cookieStore = await cookies();
   const token = cookieStore.get('token')?.value;
 
+  // Fetch detail transaksi langsung di Server Component memakai token httpOnly cookie tanpa kirim JS logika ke client
   const res = await fetch(
     `${API_BASE_URL}/transactions/${encodeURIComponent(decodedId)}/items`,
     {

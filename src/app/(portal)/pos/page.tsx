@@ -20,6 +20,7 @@ import {
 } from './menuData';
 import { API_BASE_URL } from '@/utils/api';
 
+// Client Component karena butuh useState, useEffect polling, filter menu, dan interaksi keranjang kasir
 export default function POSPage() {
   const toast = useToast();
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);

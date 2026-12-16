@@ -39,6 +39,7 @@ export default function MenuFormModal({
 
   if (!isOpen) return null;
 
+  // Upload file gambar menu ke Cloud Storage backend lalu simpan URL publiknya ke state formData.image
   const handleImageFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;

@@ -8,6 +8,7 @@ import { API_BASE_URL } from '@/utils/api';
  * Custom hook polling antrean dapur real-time dengan AbortController, cache 'no-store', dan pembersihan timer.
  */
 export function useKitchenPolling(pollIntervalMs = 5000) {
+  // State list antrean, status loading, & error agar UI otomatis re-render saat data berubah
   const [orders, setOrders] = useState<KitchenOrder[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [connectionError, setConnectionError] = useState<string | null>(null);
@@ -20,6 +21,7 @@ export function useKitchenPolling(pollIntervalMs = 5000) {
     abortControllerRef.current = controller;
 
     try {
+      // Pakai cache 'no-store' + AbortController supaya data tracking selalu fresh dan request lama batal otomatis
       const res = await fetch(`${API_BASE_URL}/kitchen-orders`, {
         signal: controller.signal,
         cache: 'no-store',
@@ -64,6 +66,7 @@ export function useKitchenPolling(pollIntervalMs = 5000) {
   }, []);
 
   useEffect(() => {
+    // Jalankan polling tiap 5 detik dan bersihkan interval/timer saat komponen unmount agar bebas memory leak
     isMountedRef.current = true;
     const initialTimer = setTimeout(() => {
       void loadKitchenOrders();

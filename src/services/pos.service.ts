@@ -39,6 +39,7 @@ export async function apiFetchJson<T>(
   };
 }
 
+// Ambil produk terpaginasi dengan cache 'no-store' agar perubahan harga & sold out langsung sinkron
 export async function fetchPaginatedProducts(params: {
   page: number;
   limit: number;
@@ -61,6 +62,7 @@ export async function fetchPaginatedProducts(params: {
   });
 }
 
+// Validasi MIME/ukuran (maks 2 MB) di browser lalu kirim multipart/form-data ke endpoint /upload
 export async function uploadMenuImage(file: File): Promise<ApiResponse<UploadResult>> {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
     return {
