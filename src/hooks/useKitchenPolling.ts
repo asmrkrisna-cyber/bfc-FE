@@ -44,10 +44,19 @@ export function useKitchenPolling(pollIntervalMs = 5000) {
 
       const data = await res.json();
       if (isMountedRef.current) {
-        if (Array.isArray(data)) {
-          setOrders(data);
-        } else if (Array.isArray(data?.data)) {
-          setOrders(data.data);
+        const rawList = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.data)
+            ? data.data
+            : null;
+        if (rawList) {
+          // Live Tracking hanya menampilkan pesanan yang berasal dari Aplikasi Mobile
+          const mobileOnlyOrders = rawList.filter(
+            (o: KitchenOrder) =>
+              o.isLiveApp === true ||
+              String(o.source || '').trim().toLowerCase() === 'app breakfree'
+          );
+          setOrders(mobileOnlyOrders);
         }
         setConnectionError(null);
         setIsLoading(false);

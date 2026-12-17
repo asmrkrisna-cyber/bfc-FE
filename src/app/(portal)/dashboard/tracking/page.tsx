@@ -112,7 +112,7 @@ export default function KitchenTrackingPage() {
       <header className="p-4 border-b border-[#EBE6DF] bg-white flex items-center justify-between shadow-xs sticky top-0 z-20 pl-20">
         <div>
           <h1 className="text-lg font-bold text-[#2C221E]">Live Tracking Dapur</h1>
-          <p className="text-[11px] text-[#7B6E65]">Monitoring pesanan Dapur real-time dari Kasir POS & Aplikasi</p>
+          <p className="text-[11px] text-[#7B6E65]">Monitoring pesanan real-time khusus dari Aplikasi Mobile</p>
         </div>
         <div className="flex gap-2">
           <span className="px-3 py-1 bg-[#F5F2EC] text-[#7B6E65] rounded-full text-xs font-semibold border border-[#EBE6DF]">
